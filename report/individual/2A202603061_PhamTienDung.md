@@ -15,11 +15,16 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 | Cấu hình | Xóa | Thêm | Sửa | Chi phí |
 |---|---:|---:|---:|---:|
 | Gốc | 65 | 3 | 9 | 27.0 |
-| `best_config.json` | | | | |
+| `best_config.json` | 16 | 4 | 9 | 13.3 |
 
-- Tham số đã đổi trong `best_config.json`: ...
-- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra): ...
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+- Tham số đã đổi trong `best_config.json`: chỉ `score_thr` đổi từ 0.1 lên 0.5. `min_points` giữ 0 (ba giá trị 0, 5, 10 cho cùng chi phí 13.3 ở `score_thr=0.5`). Các tham số còn lại giữ mặc định.
+- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra):
+  ```
+  s03f47: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 4.1 (tốt nhất có thể 4.1)
+  s04f29: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 4.3 (tốt nhất có thể 4.3)
+  s05f19: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 4.9 (tốt nhất có thể 4.9)
+  ```
+- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: Có. Cả 3 lượt leave-one-out đều chọn lại `score_thr=0.5` và chi phí trên frame bỏ ra bằng đúng `oracle` (4.1, 4.3, 4.9), nên không có dấu hiệu cấu hình chỉ hợp với hai frame dùng để chọn. Ở mọi frame, chi phí giảm đều khi tăng `score_thr` (ví dụ s03f47: 12.5 ở 0.1 xuống 4.1 ở 0.5), và số hộp xóa giảm từ 65 xuống 16 trong khi số hộp thêm chỉ tăng từ 3 lên 4. Tôi chọn cấu hình này vì cải thiện nhất quán trên cả 3 frame. Lưu ý `score_thr=0.5` nằm ở mép lưới (giá trị lớn nhất đã thử), nên có thể giá trị cao hơn còn tốt hơn nhưng tôi chưa kiểm tra; ngoài ra chỉ có 3 frame nên kết luận còn hạn chế.
 
 ## 3. Trước/sau (bước 8)
 
