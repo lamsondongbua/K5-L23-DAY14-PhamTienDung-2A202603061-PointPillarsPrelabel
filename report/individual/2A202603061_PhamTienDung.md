@@ -28,20 +28,20 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_<ID>/compare/<frame>.jpg)
+![so sánh s03f47](../../d14_061/compare/s03f47.jpg)
 
-- `scripts/pp_compare.py` báo giảm (hoặc tăng) ...% công sửa trên tập A.
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
+- `scripts/pp_compare.py` báo giảm 51% công sửa trên tập A (chi phí 27.0 xuống 13.3). Theo từng frame: s03f47 12.5 → 4.1, s04f29 6.1 → 4.3, s05f19 8.4 → 4.9.
+- Dự đoán ở mục 1 đúng hướng nhưng sai mức. Tôi dự đoán `score_thr` là tham số giảm công sửa nhiều nhất và nên tăng lên khoảng 0.3–0.4; kết quả `score_thr` đúng là tham số quyết định (`min_points` gần như không ảnh hưởng), nhưng cấu hình tốt nhất là 0.5, cao hơn dự đoán. Giải thích bằng số box: số box phải xóa giảm từ 65 xuống 16 (bớt 49 box thừa), trong khi số box phải thêm chỉ tăng từ 3 lên 4 và số box phải sửa giữ nguyên 9. Điều này khớp nhận định ban đầu rằng công sửa chủ yếu đến từ box thừa điểm thấp và số box sót tăng thêm rất nhỏ. Tôi đã đánh giá thấp lượng box thừa điểm thấp: ở `score_thr=0.4` vẫn còn 32 box phải xóa, và chỉ khi lên 0.5 mới còn 16. Dự đoán về `min_points` là tham số phụ cũng đúng.
 
 ## 4. Tập B
 
-Số đo từ `scripts/pp_prelabel.py --frames d14_<ID>/frames_B.txt --config d14_<ID>/best_config.json --gt d14_<ID>/ref_B.json`:
+Số đo từ `scripts/pp_prelabel.py --frames d14_061/frames_B.txt --config d14_061/best_config.json --gt d14_061/ref_B.json`:
 
 | Xóa | Thêm | Sửa | Chi phí |
 |---:|---:|---:|---:|
-| | | | |
+| 60 | 13 | 19 | 40.5 |
 
-- Loại box tốn công sửa nhất ở tập B: ...
+- Loại box tốn công sửa nhất ở tập B: Hộp thừa cần xóa (60 trên tổng 92 thao tác xóa, thêm, sửa; tức khoảng 65%). Sau khi tune, mô hình dự đoán 182 box trong khi nhãn tham chiếu có 135 box (khớp 122), nên vẫn còn thừa khoảng 47 box. Frame tốn công nhất là s01f01 (chi phí 9.3, xóa 6, thêm 6, sửa 3), sau đó là s01f24 (6.9). Box bị sót chỉ chiếm 13 thao tác thêm và tập trung ở vài frame (s01f01 thêm 6, s01f24 thêm 2, s02f10 thêm 2, s05f46 thêm 2), cho thấy `score_thr=0.5` loại được nhiều box thừa nhưng bỏ sót một số vật thể thật ở một vài frame. Kết quả đo hiện tại chưa tách theo từng lớp nên tôi không kết luận được lớp nào (Car, Cyclist hay Pedestrian) tốn công sửa nhất.
 
 ## 5. Giới hạn
 
